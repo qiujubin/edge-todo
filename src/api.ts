@@ -81,3 +81,8 @@ export async function getSetting(key: string): Promise<string | null> {
 export async function setSetting(key: string, value: string): Promise<void> {
   await invoke("set_setting", { key, value });
 }
+
+/** 服务器连通性探针（离线指示用） */
+export async function serverPing(): Promise<boolean> {
+  return invoke<boolean>("server_ping");
+}

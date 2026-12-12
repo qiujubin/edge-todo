@@ -1,0 +1,15 @@
+[Unit]
+Description=EdgeSprout task server (port 8540)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/data/disk/edgesprout
+Environment=EDGE_DATA_DIR=/data/disk/edgesprout
+Environment=EDGE_BIND=0.0.0.0:8540
+ExecStart=/data/disk/edgesprout/edgesprout-server
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

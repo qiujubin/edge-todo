@@ -2,6 +2,7 @@ pub mod commands;
 pub mod db;
 pub mod dock;
 pub mod model;
+pub mod remote;
 pub mod remind;
 
 use std::sync::{Arc, Mutex};
@@ -118,7 +119,7 @@ pub fn run() {
             commands::get_dock_side,
             commands::get_setting,
             commands::set_setting,
-            commands::export_data,
+            commands::server_ping,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

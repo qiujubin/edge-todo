@@ -54,6 +54,12 @@ CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS cache_view (
+    id         INTEGER PRIMARY KEY CHECK (id = 1),
+    payload    TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 "#;
 
 fn kind_to_str(k: TaskKind) -> &'static str {
@@ -513,6 +519,24 @@ impl Db {
              ON CONFLICT(key) DO UPDATE SET value = ?2",
             params![key, value],
         );
+    }
+
+    /// 缓存服务器视图（写穿模式的本地镜像）
+    pub fn save_cached_view(&self, v: &serde_json::Value) -> rusqlite::Result<()> {
+        let now = Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
+        self.0.execute(
+            "INSERT OR REPLACE INTO cache_view (id, payload, updated_at) VALUES (1, ?1, ?2)",
+            params![v.to_string(), now],
+        )?;
+        Ok(())
+    }
+
+    pub fn cached_view(&self) -> Option<serde_json::Value> {
+        let payload: String = self
+            .0
+            .query_row("SELECT payload FROM cache_view WHERE id = 1", [], |r| r.get(0))
+            .ok()?;
+        serde_json::from_str(&payload).ok()
     }
 
     /// 导出全部数据（备份用）

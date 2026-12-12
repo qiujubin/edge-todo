@@ -15,6 +15,7 @@ export function App() {
   const [urgent, setUrgent] = createSignal(false);
   const [locked, setLocked] = createSignal(false);
   const [edge, setEdge] = createSignal<"left" | "right" | "top">("right");
+  const [online, setOnline] = createSignal(true);
   const [now, setNow] = createSignal(new Date());
   const [toast, setToast] = createSignal<{ msg: string; undo: (() => void) | null } | null>(null);
 
@@ -107,8 +108,11 @@ export function App() {
       setDock(e.payload as DockState);
     });
 
-    // 停靠边初值
+    // 停靠边初值 + 服务器在线状态
     setEdge(await api.getDockSide());
+    const ping = async () => setOnline(await api.serverPing());
+    await ping();
+    window.setInterval(ping, 60_000);
 
     // 输入活动追踪：输入框聚焦/按键时刷新时间戳
     const markInput = (e: Event) => {
@@ -214,6 +218,7 @@ export function App() {
           items={items()}
           now={now()}
           locked={locked()}
+          online={online()}
           onToggleLock={() => void toggleLock()}
           onCollapse={() => goTo("handle")}
           onUndoableAction={undoableAction}

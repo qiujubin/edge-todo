@@ -12,6 +12,8 @@ interface Props {
   items: ViewItem[];
   now: Date;
   locked: boolean;
+  /** 服务器在线状态（脚栏圆点指示） */
+  online: boolean;
   onToggleLock: () => void;
   onCollapse: () => void;
   onUndoableAction: (msg: string, undo: () => void) => void;
@@ -312,6 +314,9 @@ export function Panel(props: Props) {
           {/* 脚栏 */}
           <footer class="panel-foot">
             <span class="brand">EDGE<b>SPROUT</b></span>
+            <span class="net-dot" classList={{ on: props.online }} title={props.online ? "已连接服务器" : "服务器离线（只读）"}>
+              {props.online ? "ONLINE" : "OFFLINE"}
+            </span>
             <span class="tnum">今日 {stats().done}/{stats().total}</span>
           </footer>
         </div>

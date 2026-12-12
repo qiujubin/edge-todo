@@ -830,6 +830,16 @@
   font-weight: 600;
 }
 
+.panel-foot .net-dot {
+  color: var(--color-danger);
+  letter-spacing: 0.15em;
+  font-size: 9px;
+  opacity: 0.9;
+}
+.panel-foot .net-dot.on {
+  color: var(--color-accent);
+}
+
 /* ---------- 编辑弹层 ---------- */
 .dialog-scrim {
   position: absolute;

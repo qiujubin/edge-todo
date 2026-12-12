@@ -45,3 +45,25 @@ src/               SolidJS 前端（组件/状态/样式令牌）
 src-tauri/         Rust 侧：dock(贴边) db model remind commands
 scripts/           dev/build 批处理 + 图标生成
 ```
+
+## 联网同步（v0.2）
+
+数据统一存储在服务器（默认 `http://119.91.203.134:8540`），客户端**写穿 + 本地缓存**：
+所有操作实时推服务器，本地 SQLite 仅作离线镜像（断网只读，脚栏 OFFLINE 指示）。
+
+### 服务端部署（server/）
+
+```sh
+# 交叉编译（Windows 上）
+cargo install cargo-zigbuild && rustup target add x86_64-unknown-linux-musl
+cd server && cargo zigbuild --release --target x86_64-unknown-linux-musl
+
+# 上传三件套到服务器后执行
+sh deploy.sh   # 装 systemd 服务（/data/disk/edgesprout/），开机自启，端口 8540
+```
+
+- 鉴权：Bearer token（首次启动自动生成于数据目录 `token.txt`），客户端 settings 表
+  `server_url` / `server_token` 配置
+- API：`GET /api/view`、`POST /api/tasks`、`PUT/DELETE /api/tasks/:id`、
+  `POST /api/tasks/:id/{complete,postpone,reschedule,log}`、`GET /api/tasks/:id/logs`、
+  `POST /api/done/clear`、`GET /api/ping`（写操作均返回最新视图）
